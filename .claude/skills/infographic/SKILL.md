@@ -297,14 +297,15 @@ python <skill-path>/scripts/capture_infographic.py <input.html> <output.png>
 - `output.png` — Path for the PNG output (optional, defaults to input name with `.png`)
 - `--width` — Viewport width in pixels (default: 900)
 - `--scale` — Device scale factor (default: 2 for retina)
+- `--allow-google-fonts` — Fetch Google Fonts during capture when the user approves external font requests. Offline captures use the declared font fallbacks.
 
 ### What It Does
 1. Checks that Playwright is installed; prints install instructions if not
-2. Launches headless Chromium with `--force-color-profile=srgb` (prevents washed-out colors) and `--font-render-hinting=none` (consistent text rendering)
+2. Launches sandboxed headless Chromium with consistent color and font rendering settings
 3. Sets a real Chrome User-Agent so Google Fonts serves WOFF2 with full Unicode subsets
-4. Navigates to `file://` URL with `wait_until="networkidle"`
-5. Waits for `document.fonts.ready` to ensure Google Fonts have loaded
-6. Measures content height, resizes viewport to exact content dimensions (avoids the `full_page=True` 1px resize bug)
+4. Loads the supplied HTML as a static document with scripts disabled. Capture is offline by default. With `--allow-google-fonts`, only HTTPS stylesheets and font files from the designated font provider can load.
+5. Waits for the available fonts before measuring the document
+6. Measures content height and resizes the viewport for documents up to 8000 pixels tall
 7. Captures with `scale="device"` (required for retina output) and `animations="disabled"` (CSS animations fast-forwarded to end state)
 8. Prints the output path and image dimensions
 
